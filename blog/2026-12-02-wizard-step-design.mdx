@@ -1,0 +1,203 @@
+---
+slug: wizard-step-design
+title: Designing Wizard Steps That Survive Change
+authors: [lnewman]
+tags: [systemdesign]
+---
+
+## Introduction
+
+I recently worked on a wizard for a step-by-step document generation tool. The user walks through a series of steps, filling in different parts of a document, and at the end the document gets generated.
+
+The architecture was simple. A front-end client walks the user through the steps, and a separate backend stores the state of the process in a database. Each request from the front end includes the step number, which lets the user move forwards and backwards in the browser.
+
+Most of the pain early on had nothing to do with generating documents. It came from how we **named the steps** and how we **tied content to them**. While the wizard was being built, content kept moving between steps, and every move broke something.
+
+This post covers the problems we hit and the approach that ended up working.
+
+{/* truncate */}
+
+## Problem 1: Naming Steps After Their Content
+
+Our first instinct was to give each step a meaningful name based on what it contained:
+
+```
+document_header_step
+document_body_step
+document_footer_step
+review_step
+```
+
+This reads well on day one. The problem is that a wizard under active development doesn't sit still. Today the header and footer are on separate steps. Tomorrow someone decides they belong on the same step, or the footer moves before the body, or a new field gets added to the header step that has nothing to do with headers.
+
+At that point the names are actively misleading. You end up with a `document_header_step` that also contains the footer, or you rename the step and update every place that references it on both the front end and the backend.
+
+The name encoded an assumption about the content that was never going to stay true.
+
+## Problem 2: Tying Step Content to the Request
+
+The bigger problem was backwards compatibility.
+
+Originally each step sent only its own content, and the backend validated that content as required for that step:
+
+```json
+POST /wizard/{id}/step
+
+{
+  "step": "document_header_step",
+  "header": { "title": "...", "logo": "..." }
+}
+```
+
+Now suppose we move the footer fields onto the header step. The new front end sends the header and footer together in one request, and the backend is updated to expect both.
+
+But not everyone is running the new front end. Someone with the old client still open in a tab, or a cached bundle, sends the header step **without** the footer. The backend rejects it because a required field is missing, and that user is stuck.
+
+The reverse is just as bad. Move the header into the footer step and old clients now send header content to a step that no longer expects it, then skip ahead to a footer step that requires fields they never collect.
+
+Every time we moved content in the front end, we had to coordinate a breaking change on the backend.
+
+## What Worked
+
+### Order Steps by Integer
+
+We dropped step names entirely and ordered steps by integer: `1`, `2`, `3`, `4`. The backend uses the integer to work out where the user is and which step comes next. The number says nothing about what's on the step, so moving content around never makes it wrong.
+
+### Send All the Content on Every Step
+
+Instead of each step sending only its own slice, **every step sends all of the wizard's content**:
+
+```json
+POST /wizard/{id}/step
+
+{
+  "step": 2,
+  "content": {
+    "header": { "title": "...", "logo": "..." },
+    "body":   { "sections": [ ... ] },
+    "footer": { "text": "..." }
+  }
+}
+```
+
+Fields the user hasn't filled in yet are simply absent or empty. The backend saves whatever it receives.
+
+This decouples the content from the step. It no longer matters which step the footer lives on, because the footer is sent with every request regardless. Old and new clients send the same shape of payload, so moving content between steps is a front-end-only change.
+
+### Make Every Step Skippable, Validate at Review
+
+Because no step owns any particular content, no step can require it. Every step is skippable.
+
+Validation moves to the final **review step**. When the user reaches review, the backend checks the full document. Anything missing is surfaced there, and the user is sent back to the step that collects it to fill it in.
+
+```mermaid
+flowchart LR
+    S1[Step 1] --> S2[Step 2] --> S3[Step 3] --> R[Review]
+    R -->|everything present| G[Generate document]
+    R -->|missing fields| B[Send user back to the step that collects them]
+    B --> R
+```
+
+This is the only place where "required" means anything, and the review step's job is to know which step currently holds which field. That mapping lives in one place instead of being spread across every step's validation.
+
+## Removing Steps
+
+Integer steps also make it easy to deal with removed steps.
+
+Say the wizard had five steps and we remove one, so it now has four. An old client still thinks there are five and sends `step: 5`.
+
+The backend **clamps** the step number to the maximum it supports:
+
+```ts
+const MAX_STEP = 4;
+
+function resolveStep(requested: number): number {
+  return Math.min(Math.max(requested, 1), MAX_STEP);
+}
+```
+
+If an old client sends `5`, it's treated as `4`. Since the last step is always the review step, any client that sends a step past the end is technically at review, so we forward them to the review page.
+
+This only works because of the previous decision. Clamping a step number would be dangerous if each step carried different content, because step 5's payload would be interpreted as step 4's. Since every request carries the full content, the step number only controls navigation, and getting it slightly wrong is harmless.
+
+## Resuming a Wizard
+
+The next question was resuming. If I get halfway through the wizard, leave the page and come back later, I want to land on the step I was on.
+
+To support that we store the current step alongside the wizard state:
+
+```json
+DB Representation
+
+{
+  "id": "wizard_123",
+  "current_step": 3,
+  "content": { "header": { ... }, "body": { ... }, "footer": { ... } },
+  "updated_at": "2026-12-02T10:30:00.000Z"
+}
+```
+
+Removing a step now means some stored `current_step` values point to a step that no longer exists, or to a step whose position has shifted.
+
+### SQL Databases: Migrate on Write
+
+In Postgres or another SQL database, we run a migration alongside the change that removes the step. If we remove the last step and the wizard now has four steps:
+
+```sql
+UPDATE wizards
+SET current_step = 4
+WHERE current_step > 4;
+```
+
+If the removed step is in the middle, everyone past it needs to shift back by one so they stay on the same content:
+
+```sql
+-- Step 2 was removed
+UPDATE wizards
+SET current_step = current_step - 1
+WHERE current_step > 2;
+```
+
+The migration runs once, and after that every stored step is valid.
+
+### NoSQL Databases: Migrate on Read
+
+With MongoDB or other NoSQL stores, a bulk migration across every document is often not the approach you want. The more natural pattern is to fix the data **when it's read**: load the document, clamp `current_step` to the current maximum, and write it back if it changed.
+
+```ts
+async function loadWizard(id: string) {
+  const wizard = await wizards.findOne({ _id: id });
+  const step = resolveStep(wizard.current_step);
+
+  if (step !== wizard.current_step) {
+    await wizards.updateOne({ _id: id }, { $set: { current_step: step } });
+    wizard.current_step = step;
+  }
+
+  return wizard;
+}
+```
+
+Documents that are never opened again are never migrated, which is fine, because nobody is going to resume them.
+
+The clamp in `resolveStep` handles a removed last step. A removed middle step is harder to fix on read, because a stored `3` doesn't tell you whether it meant the old step 3 or the new one. Storing a version for the step layout on the document, and mapping old versions forward on read, solves this if you need it.
+
+## Trade-offs
+
+This approach isn't free.
+
+- **Bigger payloads.** Every step sends the whole document. For a form-based wizard this is a few kilobytes and doesn't matter, but it would with large uploads.
+- **Errors show up late.** Since every step is skippable, a user can reach review before finding out something is missing. Client-side hints on each step help, as long as they don't block progress.
+- **The review step carries the mapping.** Someone has to know that the footer currently lives on step 2. That knowledge is centralised, which is good, but it has to be updated whenever content moves.
+- **Step numbers mean less in logs and analytics.** "Users drop off at step 3" means something different depending on which version of the wizard they were using.
+
+For a wizard whose layout was changing every week, all of these were worth it.
+
+## Summary
+
+- **Don't name steps after their content.** Content moves, and the names become wrong.
+- **Order steps by integer.** The backend uses the number to decide what's next, and it never makes a claim about content.
+- **Send all of the content on every step.** Moving content between steps becomes a front-end-only change, and old clients keep working.
+- **Make every step skippable and validate at review.** Missing content sends the user back to the step that collects it.
+- **Clamp step numbers.** An old client asking for a step past the end is at review.
+- **Store the current step for resuming,** and when a step is removed, fix stored values with a migration in SQL or on read in NoSQL.
