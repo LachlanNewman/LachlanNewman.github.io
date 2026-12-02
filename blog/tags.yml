@@ -17,3 +17,8 @@ hola:
   label: Hola
   permalink: /hola
   description: Hola tag description
+
+systemdesign:
+  label: System Design
+  permalink: /systemdesign
+  description: Posts on designing and building software systems
