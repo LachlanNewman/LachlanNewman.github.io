@@ -33,7 +33,11 @@ sidebar_position: 2
 
 ## Trade-offs and how we reached them
 
-- [Add the trade-offs you weighed and how you decided. For example: which framework and why, using AI scoring versus human review, letting academics skip the builder]
+- The major trade-off: we were asking academics to put in more effort
+- Most academics weren't power users. Their goal was to get their assessment into the platform and released to students. They didn't care about the quality or the score
+- But speaking with the team, we saw that the ADTLs and course program managers did want academics to do this work, so assessments got better quality scores
+- Because academics might resist the extra work, we gave them the ability to skip the assessment builder altogether
+- We also eventually built a view for ADTLs and program managers to see academic assessment scores across the whole institution. That let them follow up with their academics: "Why is your score so low? Student outcomes aren't great. What's going on?"
 
 ## Result
 
