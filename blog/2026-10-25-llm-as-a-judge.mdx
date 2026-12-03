@@ -34,9 +34,9 @@ Each document is then sent to the LLM with each checklist question, and the LLM 
 
 ## Biases and How to Mitigate Them
 
-{/* TODO: introduce the biases an LLM judge can face */}
+An LLM reviewer isn't neutral. Like any model, it has biases: systematic tendencies to score some documents higher or lower for reasons that have nothing to do with their quality. Left unchecked, they skew which documents pass, and the wrong documents end up skipping human review.
 
-_TODO: the biases an LLM judge can face._
+These are the two biases I've run into, and how to mitigate them.
 
 ### Self-Preference Bias
 
@@ -58,10 +58,6 @@ Verbosity bias is when the judge prefers longer outputs, regardless of their qua
 To mitigate it:
 
 - **State in the judge's prompt that length and effort are not evidence for a higher score.**
-
-{/* TODO: add further mitigations */}
-
-_TODO: further mitigations._
 
 ## Summary
 
