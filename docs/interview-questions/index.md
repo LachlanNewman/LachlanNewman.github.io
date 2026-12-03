@@ -12,6 +12,7 @@ Prepared answers to the interview questions that come up again and again.
 
 | Question | Type | Story used |
 | --- | --- | --- |
+| [How do you manage conflict between team members?](./managing-conflict-between-team-members.md) | Behavioural | Two senior engineers clashing over PHI in analytics |
 
 ## Adding a new question
 
