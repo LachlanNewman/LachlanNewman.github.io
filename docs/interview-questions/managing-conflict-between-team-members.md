@@ -33,7 +33,6 @@ sidebar_position: 1
 ## Result
 
 - Reached an agreed approach and moved forward
-- [Add one outcome if you can recall it: delivery, fewer review cycles, or how they worked together afterwards]
 
 ## Takeaway
 
