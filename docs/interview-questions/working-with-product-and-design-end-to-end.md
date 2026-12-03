@@ -41,8 +41,10 @@ sidebar_position: 2
 
 ## Result
 
-- Assessment quality scores went up significantly
-- [Check this line] The number of builds done by the learning support team stayed the same, while builds at enterprise level increased
+- Academics who went through the wizard had higher assessment quality scores
+- Embedding the AI assessment review in the platform meant academics could go back and raise their score by updating their assessment based on the recommendations
+- The number of high-quality assessments released by enterprise customers without learning support increased. This also applied to non-enterprise customers who engaged with the platform
+- Overall, the number of assessments with high quality scores increased, while the number built by, or worked on with, the learning support team stayed the same
 
 ## Takeaway
 
