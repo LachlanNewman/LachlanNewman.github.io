@@ -24,11 +24,13 @@ The only way to review more documents is to hire more people. Every reviewer nee
 
 Instead of reviewing every document, implement an LLM as a judge so that human review is limited to the documents that need it: a risk-based approach.
 
-## What Is LLM as a Judge?
+## What Is an LLM Reviewer?
 
-{/* TODO: explain what LLM as a judge is */}
+"LLM as a judge" usually refers to a testing technique: using one model to evaluate AI-generated output against an expected result. What we're building here is closer to an automated reviewer, a model that does the quality assurance work customer success already does.
 
-_TODO: what LLM as a judge is._
+It starts with the people doing the review today. Look at how customer success reviews documents and what criteria they check against, then translate that process into a checklist. Each item on the checklist is a question a document either passes or fails.
+
+Each document is then sent to the LLM with each checklist question, and the LLM decides whether it meets that criterion. Documents that fail are the ones that go to a person.
 
 ## Rubrics
 
