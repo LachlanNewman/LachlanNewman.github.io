@@ -45,7 +45,3 @@ sidebar_position: 2
 - Embedding the AI assessment review in the platform meant academics could go back and raise their score by updating their assessment based on the recommendations
 - The number of high-quality assessments released by enterprise customers without learning support increased. This also applied to non-enterprise customers who engaged with the platform
 - Overall, the number of assessments with high quality scores increased, while the number built by, or worked on with, the learning support team stayed the same
-
-## Takeaway
-
-- [Add a one-line takeaway]
