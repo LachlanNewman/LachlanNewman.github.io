@@ -13,6 +13,7 @@ Prepared answers to the interview questions that come up again and again.
 | Question | Type | Story used |
 | --- | --- | --- |
 | [How do you manage conflict between team members?](./managing-conflict-between-team-members.md) | Behavioural | Two senior engineers clashing over PHI in analytics |
+| [Working with product and design to build something end to end](./working-with-product-and-design-end-to-end.md) | Behavioural | Cadmus assessment builder and quality score |
 
 ## Adding a new question
 

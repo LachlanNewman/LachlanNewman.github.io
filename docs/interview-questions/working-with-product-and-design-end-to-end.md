@@ -1,0 +1,45 @@
+---
+title: Working with product and design to build something end to end
+sidebar_position: 2
+---
+
+# Working with product and design to build something end to end
+
+**Question:** Tell us about a specific example where you worked directly with product and design and built something end to end. Discuss the trade-offs and how you reached them.
+
+## Situation
+
+- At Cadmus I was the engineering lead on the Onboarding team
+- Context: Cadmus is an assessment design platform for universities. It monitors learning assurance and provides exam conditions for assessments
+- The platform was one of their products. The other was their learning design support team
+- Every institution started in pilot mode. During the pilot, the learning support team reviewed every assessment, applied best practice, and worked with academics to teach them how to write better assessments for better student outcomes
+- Two problems as the company scaled:
+  - The learning support team had their hands full, and we couldn't hire hundreds of people to jump on calls with academics
+  - The learning support team was doing the work in the platform, so academics weren't really engaging with it. Setting everything up was too much work for them
+- Once institutions moved from pilot mode to enterprise mode, we needed a way to keep the high assessment design standards Cadmus promises
+
+## Task
+
+- Keep assessment quality high without relying on the learning support team for every assessment
+- Get academics engaging with the platform themselves
+
+## Action
+
+- Worked closely with the learning support team to outline and discuss their approaches to assessment design, and looked at frameworks
+- We landed on a framework that reviewed assessments against set criteria using AI tools and gave each assessment a quality score
+- Helped redesign the system around an assessment builder that academics could run through. Instead of starting from a blank slate, it embedded the learning support team's assessment design process inside the platform
+- When academics finished the builder, or skipped it altogether, they landed on the assessment page and were shown the quality score
+- The score showed them what they were missing, so they could go back, edit the assessment and get a better score. That created a feedback loop that kept raising assessment quality
+
+## Trade-offs and how we reached them
+
+- [Add the trade-offs you weighed and how you decided. For example: which framework and why, using AI scoring versus human review, letting academics skip the builder]
+
+## Result
+
+- Assessment quality scores went up significantly
+- [Check this line] The number of builds done by the learning support team stayed the same, while builds at enterprise level increased
+
+## Takeaway
+
+- [Add a one-line takeaway]
