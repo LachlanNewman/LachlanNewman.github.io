@@ -85,6 +85,7 @@ const config: Config = {
       items: [
         {to: '/blog', label: 'Blog', position: 'left'},
         {to: '/docs/design-principles/mock-design-principle', label: 'Design Principles', position: 'left'},
+        {to: '/docs/interview-questions', label: 'Interview Questions', position: 'left'},
         {
           href: 'https://github.com/facebook/docusaurus',
           label: 'GitHub',
